@@ -2,6 +2,10 @@
 
 Make [Omarchy](https://omarchy.org) look and feel like macOS: a Mac-style menu bar with app menus, page-dot desktops, squircle windows with soft shadows, frosted glass, Apple-like motion, MacTahoe icons, the Inter font and the macOS cursor.
 
+![Aluminium desktop](screenshots/desktop.jpg)
+
+![Menu bar](screenshots/menu-bar.png)
+
 The colours and wallpapers come from the companion theme, [omarchy-aluminium-theme](https://github.com/edva-code/omarchy-aluminium-theme), which the installer adds for you.
 
 ## Install
