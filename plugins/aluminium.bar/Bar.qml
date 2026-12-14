@@ -77,6 +77,17 @@ Item {
   // updates the bar without a reload.
   // macOS menu bar: proportional UI font (Inter ~ SF Pro) instead of the system monospace.
   property string fontFamily: "Inter Medium"
+  // Optical spacing: [left, right] px added to a widget's slot on horizontal
+  // bars, so the visible gap between neighbours is even (narrow glyphs and
+  // text margins otherwise leave 2-5 px more room than icons).
+  readonly property var opticalTrim: ({
+    "omarchy.menu": [0, 5],
+    "omarchy.tray": [0, -2],
+    "omarchy.keyboard-layout": [-2, 0],
+    "omarchy.power": [0, -3],
+    "aluminium.power": [0, -3],
+    "omarchy.clock": [-4, 0]
+  })
   // Bound to the central Color singleton so the bar tracks shell.toml's
   // [bar] section. Property names kept for the rest of this file's bindings.
   property color themeForeground: Commons.Color.bar.text
@@ -3066,7 +3077,8 @@ Item {
       if (qmlCustom) return qmlLoader.item
       return componentLoader.item
     }
-    readonly property real widgetWidth: activeItem && activeItem.visible ? (root.vertical ? root.barSize : activeItem.implicitWidth) : 0
+    readonly property var trim: (!root.vertical && root.opticalTrim[moduleName]) || [0, 0]
+    readonly property real widgetWidth: activeItem && activeItem.visible ? (root.vertical ? root.barSize : activeItem.implicitWidth + trim[0] + trim[1]) : 0
     readonly property real widgetHeight: activeItem && activeItem.visible ? activeItem.implicitHeight : 0
 
     parent: owner ? owner.widgetHolder : pool
@@ -3114,7 +3126,8 @@ Item {
       id: componentLoader
       active: host.placed && !host.qmlCustom && !host.registered
       sourceComponent: host.commandCustom ? customCommandModuleComponent : emptyModuleComponent
-      width: host.widgetWidth
+      x: host.trim[0]
+      width: host.widgetWidth - host.trim[0] - host.trim[1]
       height: host.widgetHeight
       opacity: host.dragSource ? 0.22 : 1.0
       onLoaded: {
@@ -3127,7 +3140,8 @@ Item {
       id: registryLoader
       active: host.placed && host.registered
       sourceComponent: host.registered ? host.registryComponent : null
-      width: host.widgetWidth
+      x: host.trim[0]
+      width: host.widgetWidth - host.trim[0] - host.trim[1]
       height: host.widgetHeight
       opacity: host.dragSource ? 0.22 : 1.0
       onLoaded: {
@@ -3140,7 +3154,8 @@ Item {
       id: qmlLoader
       active: host.placed && host.qmlCustom
       source: host.qmlCustom ? root.customModuleSource(host.entry) : ""
-      width: host.widgetWidth
+      x: host.trim[0]
+      width: host.widgetWidth - host.trim[0] - host.trim[1]
       height: host.widgetHeight
       opacity: host.dragSource ? 0.22 : 1.0
       onLoaded: {

@@ -114,6 +114,14 @@ BarWidget {
   implicitWidth: visible ? titles.implicitWidth : 0
   implicitHeight: barSize
 
+  FontMetrics {
+    id: titleMetrics
+    // Same face the bar draws ("Inter Medium" only resolves through fontconfig).
+    font.family: "Inter"
+    font.weight: Font.Medium
+    font.pixelSize: Style.font.body
+  }
+
   Row {
     id: titles
     anchors.verticalCenter: parent.verticalCenter
@@ -125,12 +133,16 @@ BarWidget {
         id: titleItem
         required property var modelData
         readonly property bool isOpen: root.openTitle === modelData.title
-        implicitWidth: titleButton.implicitWidth
+        // Sized by the title's ink, 9 px each side, so every gap is even
+        // whatever the letters' side-bearings ("F" vs "W").
+        readonly property rect ink: titleMetrics.tightBoundingRect(modelData.title)
+        implicitWidth: Math.ceil(ink.width) + 2 * Style.spaceReal(9)
         implicitHeight: root.barSize
 
         WidgetButton {
           id: titleButton
           anchors.fill: parent
+          fixedWidth: titleItem.width
           bar: root.bar
           text: titleItem.modelData.title
           onPressed: function(mouseButton) {

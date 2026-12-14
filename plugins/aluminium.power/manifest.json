@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "aluminium.power",
+  "name": "Aluminium Battery",
+  "version": "1.0.0",
+  "author": "edva-code",
+  "description": "Battery as a macOS-style horizontal battery with the exact level, plus Omarchy's power panel",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "Panel.qml"
+  },
+  "barWidget": {
+    "displayName": "Power",
+    "description": "Battery, power profile, and system stats",
+    "category": "System",
+    "allowMultiple": false
+  }
+}
