@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "aluminium.app-menus",
+  "name": "Aluminium App Menus",
+  "version": "1.0.0",
+  "author": "edva-code",
+  "description": "macOS-style File / Edit / View / Window / Help menus for the focused app",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "App Menus",
+    "description": "macOS-style menus that act on the focused app",
+    "category": "Compositor",
+    "allowMultiple": false,
+    "defaultSection": "left"
+  }
+}

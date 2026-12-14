@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "aluminium.bar",
+  "name": "Aluminium Bar",
+  "version": "1.0.0",
+  "author": "edva-code",
+  "description": "Proportional Inter text and a soft pill highlight for open menus",
+  "kinds": [
+    "bar"
+  ],
+  "entryPoints": {
+    "bar": "Bar.qml"
+  },
+  "omarchy": {
+    "clonedFrom": "omarchy.bar"
+  }
+}

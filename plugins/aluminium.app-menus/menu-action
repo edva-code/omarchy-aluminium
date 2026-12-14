@@ -1,0 +1,18 @@
+#!/bin/bash
+# Runs one menu item. Arguments come only from the constant menu table in BarWidget.qml.
+#   menu-action keys <MODS> <KEY>      send a shortcut to the focused window
+#   menu-action dispatch <lua>         run a Hyprland dispatcher
+#   menu-action run <cmd> [args...]    run a command
+# Waits first so the menu has closed and the app window has the keyboard again.
+sleep 0.15
+case $1 in
+  keys)
+    # Down and up separately: Hyprland's send_shortcut can leave keys stuck (see Omarchy's clipboard.lua).
+    for st in down up; do
+      hyprctl dispatch "hl.dsp.send_key_state({ mods = \"$2\", key = \"$3\", state = \"$st\" })" >/dev/null
+      sleep 0.05
+    done ;;
+  dispatch) hyprctl dispatch "$2" >/dev/null ;;
+  run) shift; exec "$@" ;;
+  *) echo "menu-action: unknown action '$1'" >&2; exit 2 ;;
+esac

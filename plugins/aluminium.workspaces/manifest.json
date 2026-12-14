@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "aluminium.workspaces",
+  "name": "Aluminium Workspaces",
+  "version": "1.0.0",
+  "author": "edva-code",
+  "description": "Desktops as page dots; the current one is a pill",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "Workspaces.qml"
+  },
+  "barWidget": {
+    "displayName": "My Workspaces",
+    "description": "Workspace number indicators",
+    "category": "Compositor",
+    "allowMultiple": false
+  },
+  "omarchy": {
+    "clonedFrom": "omarchy.workspaces"
+  }
+}
