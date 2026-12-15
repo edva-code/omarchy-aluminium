@@ -56,8 +56,8 @@ else
 fi
 
 step "Removing Aluminium's files"
-sed -i '/require("hypr.aluminium")/d; /-- Aluminium (macOS look)/d' "$CFG/hypr/hyprland.lua" 2>/dev/null
-rm -f "$CFG/hypr/aluminium.lua" \
+sed -i '/require("hypr.aluminium\(-titlebars\)\?")/d; /-- Aluminium (macOS look)/d; /-- Aluminium traffic lights/d' "$CFG/hypr/hyprland.lua" 2>/dev/null
+rm -f "$CFG/hypr/aluminium.lua" "$CFG/hypr/aluminium-titlebars.lua" \
   "$CFG/fontconfig/conf.d/60-aluminium-ui.conf" \
   "$CFG/uwsm/env.d/60-aluminium-menu-font" \
   "$CFG/omarchy/hooks/theme-set.d/aluminium-icons.sh"

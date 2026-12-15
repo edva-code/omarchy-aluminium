@@ -52,6 +52,7 @@ $(bold "Aluminium will:")
   - install the packages inter-font, nautilus and sushi (asks for your password)
   - download MacTahoe icons and the macOS cursor into ~/.local/share/icons
   - add ~/.config/hypr/aluminium.lua (corners, shadows, blur, animations, shortcuts)
+  - add ~/.config/hypr/aluminium-titlebars.lua (traffic lights on floating windows)
   - replace the bar with a Mac-style menu bar and battery, and move the dock to the bottom
   - make Nautilus your file manager and Inter your interface font
   - install and switch to the Aluminium theme
@@ -162,16 +163,19 @@ gsettings set org.gnome.desktop.interface cursor-theme macOS
 
 step "Hyprland: corners, shadows, blur, motion, gestures, shortcuts"
 backup "$CFG/hypr/hyprland.lua"
-cp "$KIT/hypr/aluminium.lua" "$CFG/hypr/aluminium.lua"
+cp "$KIT/hypr/aluminium.lua" "$KIT/hypr/aluminium-titlebars.lua" "$CFG/hypr/"
 grep -q 'require("hypr.aluminium")' "$CFG/hypr/hyprland.lua" ||
   printf '\n-- Aluminium (macOS look); keep last so it wins over the toggles.\nrequire("hypr.aluminium")\n' >> "$CFG/hypr/hyprland.lua"
+# Titlebars must load before Omarchy's toggles, which add the titlebar buttons.
+grep -q 'require("hypr.aluminium-titlebars")' "$CFG/hypr/hyprland.lua" ||
+  sed -i '/require("default.hypr.toggles")/i -- Aluminium traffic lights; must stay above the toggles.\nrequire("hypr.aluminium-titlebars")' "$CFG/hypr/hyprland.lua"
 omarchy hyprland window transparency opaque >/dev/null 2>&1 || true
 if hyprctl reload >/dev/null 2>&1; then
   errs=$(hyprctl configerrors 2>/dev/null | grep -v '^\s*$' || true)
   if grep -qi aluminium <<<"$errs"; then
-    sed -i '/require("hypr.aluminium")/d; /-- Aluminium (macOS look)/d' "$CFG/hypr/hyprland.lua"
+    sed -i '/require("hypr.aluminium\(-titlebars\)\?")/d; /-- Aluminium (macOS look)/d; /-- Aluminium traffic lights/d' "$CFG/hypr/hyprland.lua"
     hyprctl reload >/dev/null 2>&1 || true
-    echo "Hyprland rejected aluminium.lua, so it was switched off again:" >&2
+    echo "Hyprland rejected Aluminium's Hyprland files, so they were switched off again:" >&2
     echo "$errs" >&2
     echo "Please report this at https://github.com/edva-code/omarchy-aluminium/issues" >&2
   fi
@@ -204,7 +208,7 @@ jq '
   | .bar.layout.left = [{id: "omarchy.menu"}, {id: "aluminium.active-window"}, {id: "aluminium.app-menus"}]
   | .bar.layout.centerBegin = [] | .bar.layout.centerEnd = []
   | .bar.layout.center = [{id: "aluminium.workspaces"}]
-  | .bar.layout.right = ($all | map(select(.id | IN("omarchy.menu", "omarchy.clock") or test("[.](workspaces|active-window|app-menus)$") or startswith("aluminium.") | not))) + ((if $clock == [] then [{id: "omarchy.clock"}] else $clock end) | map(.format = "ddd d MMM HH:mm"))
+  | .bar.layout.right = ($all | map(select(.id | IN("omarchy.menu", "omarchy.clock") or test("[.](workspaces|workspace-dots|active-window|app-menus)$") or startswith("aluminium.") | not))) + ((if $clock == [] then [{id: "omarchy.clock"}] else $clock end) | map(.format = "ddd d MMM HH:mm"))
   | .bar.layout |= with_entries(.value |= map(if .id == "omarchy.power" then .id = "aluminium.power" else . end))
   | .dock.position = "bottom" | .dock.visibility = "first-app" | .dock.background = "glassy"
   | .dock.pinned = ((.dock.pinned // []) | map(if . == "folio" then "org.gnome.Nautilus" else . end))
@@ -232,6 +236,7 @@ step "Checking the install"
 check "Menu bar plugins" '[[ -f $CFG/omarchy/plugins/aluminium.bar/manifest.json && -f $CFG/omarchy/plugins/aluminium.app-menus/manifest.json ]]'
 check "Bar switched to the Aluminium bar" 'jq -e ".bar.id == \"aluminium.bar\"" "$CFG/omarchy/shell.json" >/dev/null'
 check "Hyprland loads aluminium.lua" 'grep -q "require(\"hypr.aluminium\")" "$CFG/hypr/hyprland.lua"'
+check "Traffic-light titlebars" 'grep -q "require(\"hypr.aluminium-titlebars\")" "$CFG/hypr/hyprland.lua"'
 check "MacTahoe icons and macOS cursor" '[[ -d $ICONS/MacTahoe-dark && -d $ICONS/macOS ]]'
 check "Aluminium theme" '[[ -d $CFG/omarchy/themes/aluminium ]]'
 

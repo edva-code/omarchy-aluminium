@@ -240,6 +240,16 @@ BarWidget {
     function refresh(): void { root.broadcast("refresh") }
   }
 
+  // Claude Code status per desktop, from ai_dots (Dabu333/omarchy-workspace-dots)
+  // when it's installed: its AgentAlertState tracks sessions, windows and
+  // acknowledgement. Without it the Loader stays empty and dots are plain.
+  Loader {
+    id: agentsLoader
+    source: "file://" + Quickshell.env("HOME") + "/.config/omarchy/plugins/dabu333.workspace-dots/plugin/AgentAlertState.qml"
+    onLoaded: item.bar = Qt.binding(function() { return root.bar })
+  }
+  readonly property var agents: agentsLoader.status === Loader.Ready ? agentsLoader.item : null
+
   readonly property real trailingGap: root.vertical ? 0 : Style.spaceReal(1.5)
 
   implicitWidth: grid.implicitWidth + trailingGap
@@ -268,6 +278,9 @@ BarWidget {
         readonly property bool shown: root.monitor !== null && root.monitor.activeWorkspace !== null && root.monitor.activeWorkspace.id === modelData
         readonly property bool firstGuest: root.blockOf(modelData) !== root.block && index > 0 && root.blockOf(root.workspaceIds()[index - 1]) === root.block
         readonly property real dot: Style.spaceReal(6)
+        // "" | running | input | done | error (ai_dots' states).
+        readonly property string agent: root.agents ? root.agents.stateFor(modelData) : ""
+        readonly property real agentPulse: agent !== "" ? root.agents.pulseFor(agent) : 1
         readonly property real pill: Style.spaceReal(18)
 
         // A gap sets visiting workspaces apart from the monitor's own.
@@ -283,11 +296,14 @@ BarWidget {
           width: root.vertical ? wsSlot.dot : (wsSlot.shown ? wsSlot.pill : wsSlot.dot)
           height: root.vertical ? (wsSlot.shown ? wsSlot.pill : wsSlot.dot) : wsSlot.dot
           radius: wsSlot.dot / 2
-          color: root.bar ? root.bar.barForeground : Commons.Color.foreground
-          opacity: wsSlot.shown ? 1 : (wsSlot.occupied ? 0.6 : 0.25) + (dotMouse.containsMouse ? 0.2 : 0)
+          color: wsSlot.agent !== "" && wsSlot.agent !== "running" ? root.agents.colorFor(wsSlot.agent)
+               : (root.bar ? root.bar.barForeground : Commons.Color.foreground)
+          // A Claude session lights its dot fully (pulsing while working or waiting).
+          opacity: wsSlot.agent !== "" ? wsSlot.agentPulse
+                 : wsSlot.shown ? 1 : (wsSlot.occupied ? 0.6 : 0.25) + (dotMouse.containsMouse ? 0.2 : 0)
           Behavior on width { NumberAnimation { duration: Style.duration(220); easing.type: Easing.Bezier; easing.bezierCurve: Style.easeOut } }
           Behavior on height { NumberAnimation { duration: Style.duration(220); easing.type: Easing.Bezier; easing.bezierCurve: Style.easeOut } }
-          Behavior on opacity { NumberAnimation { duration: Style.duration(160); easing.type: Easing.OutCubic } }
+          Behavior on opacity { enabled: wsSlot.agent === ""; NumberAnimation { duration: Style.duration(160); easing.type: Easing.OutCubic } }
         }
 
         MouseArea {
@@ -300,6 +316,8 @@ BarWidget {
             else root.focusWorkspace(wsSlot.modelData)
           }
           onWheel: function(wheel) { root.scrollWorkspaces(wheel.angleDelta.y) }
+          onEntered: if (wsSlot.agent !== "" && root.bar) root.bar.showTooltip(wsSlot, root.agents.tooltipFor(wsSlot.agent))
+          onExited: if (root.bar) root.bar.hideTooltip(wsSlot)
         }
       }
     }
